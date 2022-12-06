@@ -1,0 +1,77 @@
+Welcome to the Coding wiki!
+import argparse
+import cv2
+import os
+import numpy as np
+if not os.path.exists('images'):
+    os.makedirs('images')
+
+# construct the argument parse and parse the arguments
+ap = argparse.ArgumentParser()
+ap.add_argument("-m", "--mirror",
+    action='store_true',
+    default=False,
+    help="flip camera frame")
+ap.add_argument("-s", "--start-num",
+    default=0,
+    help="starting number of the files to be saved")
+
+args = vars(ap.parse_args())
+mirror = args['mirror']
+img_counter = int(args['start_num'])
+
+cam = cv2.VideoCapture(0)
+
+# cv2.namedWindow("window", cv2.WND_PROP_FULLSCREEN)
+# cv2.setWindowProperty("window",cv2.WND_PROP_FULLSCREEN,cv2.WINDOW_FULLSCREEN)
+
+while True:
+    ret, frame = cam.read()
+
+    # flip frame if camera is facing self
+    if mirror:
+        frame = cv2.flip(frame,1)
+        
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+#     lower_green = np.array([40,100,100])
+#     upper_green = np.array([80,255,255])
+
+#     mask1 = cv2.inRange(hsv, lower_green, upper_green)
+#     print(np.sum(mask1) // 255)
+    
+#     lower_gold = np.array([20,100,100])
+#     upper_gold = np.array([25,255,255])
+#     mask2 = cv2.inRange(hsv, lower_gold, upper_gold)
+#     print(np.sum(mask2) // 255)
+#     
+#     cv2.imshow("window", frame)
+# #   cv2.imshow("mask1", mask)
+#     cv2.imshow("mask2", mask2)
+
+    lower_brown = np.array([10,100,100])
+    upper_brown = np.array([50,200,255])
+    mask3 = cv2.inRange(hsv, lower_brown, upper_brown)
+    print(np.sum(mask3) // 255)
+    
+    cv2.imshow("window", frame)
+#   cv2.imshow("mask1", mask)
+    cv2.imshow("mask3", mask3)
+    
+    if not ret:
+        break
+    k = cv2.waitKey(1)
+
+    if k%256 == 27 or k & 0xFF == ord('q'):
+        # ESC pressed or q pressed
+        print("Escape hit, closing...")
+        break
+    elif k%256 == 32:
+        # SPACE pressed
+        img_name = "images/{}.png".format(img_counter)
+        cv2.imwrite(img_name, frame)
+        print("{} written!".format(img_name))
+        img_counter += 1
+
+cam.release()
+
+cv2.destroyAllWindows()
